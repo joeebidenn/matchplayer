@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121417">
+<title>MatchPlayer · Settings</title>
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/theme.css?v=1.0.0">
+<link rel="stylesheet" href="./css/settings.css?v=1.0.0">
+<script defer src="./js/version.js?v=1.0.0"></script>
+<script defer src="./js/config.js?v=1.0.0"></script>
+<script defer src="./js/preferences.js?v=1.0.0"></script>
+<script defer src="./i18n/es.js?v=1.0.0"></script>
+<script defer src="./i18n/en.js?v=1.0.0"></script>
+<script defer src="./js/i18n.js?v=1.0.0"></script>
+<script defer src="./js/settings-bridge.js?v=1.0.0"></script>
+<script defer src="./js/settings-page.js?v=1.0.0"></script>
+</head>
+<body>
+<header class="heading">
+  <img src="./icons/icon-192.png" alt="" width="32" height="32">
+  <div>
+    <h1>MatchPlayer</h1>
+    <p>
+        <span data-i18n="settings">Settings</span> ·
+        <span id="app-version"></span>
+    </p>
+    <a id="contact-link"
+       class="contact-link"
+       data-i18n="contact"
+       target="_blank"
+       rel="noopener noreferrer">Contact</a>
+</div>
+</header>
+<form id="settings-form" novalidate>
+  <div id="groups"></div>
+  <footer class="actions">
+    <div id="settings-status" role="status" aria-live="polite"></div>
+    <div class="buttons">
+      <button id="reset" type="button" data-i18n="reset">Restore defaults</button>
+      <span class="spacer"></span>
+      <button id="cancel" type="button" data-i18n="cancel">Cancel</button>
+      <button id="save" class="primary" type="submit" data-i18n="save">Save</button>
+    </div>
+  </footer>
+</form>
+</body>
+</html>

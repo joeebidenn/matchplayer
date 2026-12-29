@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121417">
+<meta name="description" content="Visualiza imágenes y videos simultáneamente.">
+<title>MatchPlayer</title>
+<link rel="manifest" href="./manifest.webmanifest?v=1.0.0">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/theme.css?v=1.0.0">
+<link rel="stylesheet" href="./css/app.css?v=1.0.0">
+<script defer src="./js/version.js?v=1.0.0"></script>
+<script defer src="./js/config.js?v=1.0.0"></script>
+<script defer src="./js/preferences.js?v=1.0.0"></script>
+<script defer src="./i18n/es.js?v=1.0.0"></script>
+<script defer src="./i18n/en.js?v=1.0.0"></script>
+<script defer src="./js/i18n.js?v=1.0.0"></script>
+<script defer src="./js/settings-bridge.js?v=1.0.0"></script>
+<script defer src="./js/ab-loop.js?v=1.0.0"></script>
+<script defer src="./js/viewers.js?v=1.0.0"></script>
+<script defer src="./js/pan-zoom.js?v=1.0.0"></script>
+<script defer src="./js/drawing.js?v=1.0.0"></script>
+<script defer src="./js/media-box.js?v=1.0.0"></script>
+<script defer src="./js/layout.js?v=1.0.0"></script>
+<script defer src="./js/app.js?v=1.0.0"></script>
+</head>
+<body>
+<main id="workspace" data-i18n-aria="workspace" aria-label="Media workspace">
+  <div id="empty" class="empty">
+    <!--<div class="mark" aria-hidden="true"><span></span><span></span><span></span></div>-->
+    <img class="app-logo" src="./icons/matchplayer-icon-transparent.svg" alt="MatchPlayer">
+    <h1>MatchPlayer</h1>
+    <p data-i18n="dropPrompt">Drag and drop images and videos here.</p>
+    <button id="browse" type="button" data-i18n="browse">Select files</button>
+    <small id="limit" hidden></small>
+    <button id="settings-link" class="settings-link" type="button"></button>
+    <small id="settings-notice" role="status" hidden></small>
+    <small id="app-version" class="app-version"></small>
+    <a id="contact-link" class="contact-link" data-i18n="contact" target="_blank" rel="noopener noreferrer">Contact</a>
+  </div>
+  <div id="layout" class="layout" data-i18n-aria="containers" aria-label="Media containers"></div>
+  <div id="drop-overlay" aria-hidden="true"><span data-i18n="drop">Drop to add files</span></div>
+  <input type="file" id="files" multiple hidden>
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+</main>
+</body>
+</html>

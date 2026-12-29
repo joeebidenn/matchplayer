@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MatchPlayer">
+  <title>MatchPlayer</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#151a1e"/>
+      <stop offset="1" stop-color="#14191d"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#a0bac9"/>
+      <stop offset="1" stop-color="#809eaf"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#527e98"/>
+      <stop offset="1" stop-color="#426d86"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#334e61"/>
+      <stop offset="1" stop-color="#294456"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2=".55" y2="1">
+      <stop stop-color="#aec8d7"/>
+      <stop offset="1" stop-color="#83a7bb"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#d7eaf3" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#91b7ca" stop-opacity=".15"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#071015" flood-opacity=".32"/>
+    </filter>
+  </defs>
+  <g stroke-linejoin="round" filter="url(#shadow)">
+    <rect x="128" y="143" width="72" height="226" rx="15"
+          fill="url(#light)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M235 143 H277 Q292 143 292 158 V222 L220 181 V158 Q220 143 235 143 Z"
+          fill="url(#mid)" stroke="#86a8b9" stroke-opacity=".42" stroke-width="2"/>
+    <path d="M220 331 L292 290 V354 Q292 369 277 369 H235 Q220 369 220 354 Z"
+          fill="url(#mid)" stroke="#86a8b9" stroke-opacity=".32" stroke-width="2"/>
+    <path d="M327 143 H368 Q383 143 383 158 V354 Q383 369 368 369 H327 Q312 369 312 354 V278 L330 267 Q345 256 330 245 L312 234 V158 Q312 143 327 143 Z"
+          fill="url(#dark)" stroke="#7693a3" stroke-opacity=".38" stroke-width="2"/>
+    <path d="M220 200 L318 256 L220 312 Z"
+          fill="url(#play)" stroke="url(#edge)" stroke-width="1.5"/>
+  </g>
+</svg>
