@@ -77,3 +77,13 @@ El número de versión se edita en `js/version.js` (única fuente de la versión
 - El cursor de reproducción se limita al segmento activo. Si queda fuera al cambiar los límites, vuelve a A. Desactivar oculta la barra y recupera el bucle normal configurado, manteniendo A y B para reactivar.
 - La precisión depende del motor del navegador y la decodificación; no se garantiza un bucle sin saltos ni precisión exacta de fotograma.
 - El bucle sigue activo cuando los controles flotantes se ocultan. Los límites no se guardan al cerrar el MediaBox. Las preferencias anteriores se conservan mediante migración de la nueva opción.
+
+## MediaColumn (entrega v1)
+
+- Cada columna tiene uno o dos MediaBox (imagen o video). La altura se reparte 50/50, descontando el gap vertical. El peso horizontal y los separadores proporcionales operan por columna.
+- Un archivo externo soltado normalmente entra en una columna independiente. Mantén un archivo sobre la parte interior de una columna con un solo elemento durante 3 segundos (configurable); selecciona la zona superior o inferior para agrupar, o la central para cargar normalmente. Las cargas múltiples siempre crean columnas independientes.
+- Arrastra el asa individual para reordenar o separar en una columna nueva. Las franjas laterales de las columnas permiten insertar antes/después; una línea marca la inserción. Mantén sobre otra columna de un solo elemento para agrupar. Arrastra verticalmente entre las mitades de la misma columna para intercambiar sus posiciones.
+- El botón ▤ aparece cuando hay dos elementos y mueve la columna completa. Las flechas izquierda/derecha en las asas permiten mover; arriba/abajo en el asa individual intercambian posiciones dentro de la columna. Esc cancela un arrastre interno.
+- Distribución: activar/desactivar agrupación y configurar espera (0.5–10 s). Desactivar impide nuevas agrupaciones sin romper las existentes. El límite de elementos cuenta MediaBox, no columnas.
+- La estructura usa columnas lógicas y una cuadrícula plana para no desmontar ni cambiar de padre los elementos multimedia. Los dibujos siguen siendo relativos al MediaBox. La geometría puede reajustarse al cambiar sus dimensiones.
+- La versión interna se conserva; actualiza manualmente js/version.js antes de publicar e instalar la nueva caché. Los SVG del branding también se guardan para uso sin conexión.

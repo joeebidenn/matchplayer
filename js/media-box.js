@@ -25,6 +25,8 @@ class MediaBox {
     this.viewer = MediaViewerFactory.create(file, config, () => actions.remove(id));
     this.root.dataset.type = MediaViewerFactory.typeFor(file, config);
     this.handle = makeButton('moveBox', '⠿', null, 'drag-handle');
+    this.columnHandle = makeButton('moveColumn', '▤', null, 'column-handle');
+    this.columnHandle.hidden=true;
     this.closeButton = makeButton('close', '×', () => actions.remove(id), 'close-button');
     this.weightControls = document.createElement('div');
     this.weightControls.className = 'weight-controls';
@@ -40,18 +42,26 @@ class MediaBox {
       I18n.label(this.zoomReset,'zoomResetValue',{value});
     });
     this.updateWeight();
-    this.uiLayer.append(this.handle, this.closeButton, this.weightControls, this.zoomReset);
+    this.uiLayer.append(this.handle, this.columnHandle, this.closeButton, this.weightControls, this.zoomReset);
     this.drawing = new DrawingController(this.root,this.drawingLayer,drawingConfig,active=>{
       if(active)this.panZoom.cancelPan();
     });
     this.uiLayer.append(this.drawing.toggle,this.drawing.toolbar);
     const controls = this.viewer.createControls();
     if(controls) this.uiLayer.append(controls);
-    this.handle.addEventListener('pointerdown', e => actions.startMove(id,e));
+    this.handle.addEventListener('pointerdown', e => actions.startMove(id,e,false));
+    this.columnHandle.addEventListener('pointerdown', e => actions.startMove(id,e,true));
+    this.columnHandle.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();actions.moveBy(id,e.key==='ArrowLeft'?-1:1,true);
+      }
+    });
     this.handle.addEventListener('keydown', e => {
       if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        actions.moveBy(id, e.key === 'ArrowLeft' ? -1 : 1);
+        actions.moveBy(id, e.key === 'ArrowLeft' ? -1 : 1,false);
+      } else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+        e.preventDefault();actions.swapBy(id,e.key==='ArrowUp'?-1:1);
       }
     });
     this.root.addEventListener('pointerenter', () => actions.targetDrawing(id));

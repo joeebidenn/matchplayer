@@ -12,7 +12,7 @@ window.FACTORY_CONFIG = {
     defaultFit: 'cover',
     zoom: { initial: 1, min: 0.6, max: 5, step: 0.1 }
   },
-  layout: { gap: 4, initialWeight: 1, minWeight: 0.1, weightStep: 0.1 },
+  layout: { gap: 4, initialWeight: 1, minWeight: 0.1, weightStep: 0.1, groupingEnabled: true, groupingDelaySeconds: 1 },
   drawing: {
     initialTool: 'line',
     initialColor: '#ff4444',

@@ -23,7 +23,9 @@ const SETTINGS_SCHEMA = [
   ]],
   ['layout',[
     ['layout.initialWeight','weightInitial','number',0.1,100,0.1],
-    ['layout.minWeight','weightMin','number',0.1,100,0.1]
+    ['layout.minWeight','weightMin','number',0.1,100,0.1],
+    ['layout.groupingEnabled','groupingEnabled','bool'],
+    ['layout.groupingDelaySeconds','groupingDelaySeconds','number',0.5,10,0.5]
   ]],
   ['drawing',[
     ['drawing.initialTool','initialTool','select',['line','arrow','circle','freehand','select']],
@@ -82,6 +84,10 @@ const Prefs = {
         // Migrate v5 preferences without discarding the rest of the user's settings.
         if(stored?.media&&stored.media.loopMinSeconds===undefined)
           stored.media.loopMinSeconds=window.FACTORY_CONFIG.media.loopMinSeconds;
+        if(stored?.layout){
+          for(const key of ['groupingEnabled','groupingDelaySeconds'])
+            if(stored.layout[key]===undefined)stored.layout[key]=window.FACTORY_CONFIG.layout[key];
+        }
         const result=this.validate(stored);if(result.ok)return result.value;
       }
     }catch{}

@@ -114,4 +114,12 @@ window.TRANSLATIONS.en = {
   "abStartValue": "Start A: {value}",
   "abEndValue": "End B: {value}",
   "contact": "Contact",
+  "groupingEnabled": "Allow vertical grouping",
+  "groupingDelaySeconds": "Grouping delay (s)",
+  "moveColumn": "Move whole column",
+  "groupAbove": "Add above",
+  "groupBelow": "Add below",
+  "groupWait": "Hold {seconds} s to group",
+  "independentColumn": "Independent column",
+  "swapVertical": "Swap position"
 };

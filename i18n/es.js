@@ -114,4 +114,12 @@ window.TRANSLATIONS.es = {
   "abStartValue": "Inicio A: {value}",
   "abEndValue": "Final B: {value}",
   "contact": "Contacto",
+  "groupingEnabled": "Permitir agrupación vertical",
+  "groupingDelaySeconds": "Espera para agrupar (s)",
+  "moveColumn": "Mover columna completa",
+  "groupAbove": "Agregar arriba",
+  "groupBelow": "Agregar abajo",
+  "groupWait": "Mantén {seconds} s para agrupar",
+  "independentColumn": "Columna independiente",
+  "swapVertical": "Intercambiar posición"
 };

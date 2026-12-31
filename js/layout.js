@@ -68,13 +68,25 @@ class LayoutManager {
     this.drag = null;
     this.resizeDrag=null;
     this.separators=[];
-    this.boxes=[];
+    this.boxes=[]; // logical columns, not individual players
+    this.guide=new ColumnDropGuide(container,()=>this.boxes,config);
   }
   update(boxes) {
     this.boxes = boxes;
-    boxes.forEach((b,i)=>{
-      b.root.style.order = i*2;
-      b.root.style.flexGrow = WeightMath.units(b.weight);
+    this.setTracks();
+    boxes.forEach((column,i)=>{
+      const track=String(i*2+1);
+      column.root.style.gridColumn=track;
+      column.root.style.gridRow='1 / 4';
+      column.boxes.forEach((box,j)=>{
+        // Keep every media element attached to the same DOM parent for its
+        // entire lifetime. Grouping changes grid coordinates, not nodes.
+        box.root.style.gridColumn=track;
+        box.root.style.gridRow=column.boxes.length===1?'1 / 4':String(j*2+1);
+        box.root.dataset.column=column.id;
+        box.root.dataset.grouped=String(column.boxes.length===2);
+      });
+      column.updateWeight();
     });
     const count=Math.max(0,boxes.length-1);
     while(this.separators.length>count)this.separators.pop().remove();
@@ -95,12 +107,16 @@ class LayoutManager {
       });
       this.separators.push(sep);this.container.append(sep);
     }
-    this.separators.forEach((s,i)=>{s.style.order=i*2+1;this.updateAria(i);});
+    this.separators.forEach((s,i)=>{s.style.gridColumn=String(i*2+2);s.style.gridRow="1 / 4";this.updateAria(i);});
+  }
+  setTracks(){
+    const tracks=this.boxes.map(c=>'minmax(0,'+WeightMath.units(c.weight)+'fr)').join(' var(--media-gap) ');
+    this.container.style.gridTemplateColumns=tracks||'minmax(0,1fr)';
   }
   updateAria(i) {
     const sep=this.separators[i],left=this.boxes[i],right=this.boxes[i+1];
     if(!sep||!left||!right)return;
-    I18n.bind(sep,'aria-label','separatorBetween',{left:left.file.name,right:right.file.name});
+    I18n.bind(sep,'aria-label','separatorBetween',{left:left.label,right:right.label});
     const weights=this.boxes.map(b=>WeightMath.units(b.weight));
     const leftGroup=weights.slice(0,i+1),rightGroup=weights.slice(i+1);
     const current=leftGroup.reduce((a,b)=>a+b,0),min=WeightMath.units(this.config.minWeight);
@@ -114,9 +130,9 @@ class LayoutManager {
       const box=this.boxes[i];
       if(box.weight===weights[i])continue;
       box.weight=weights[i];
-      box.root.style.flexGrow=WeightMath.units(box.weight);
       box.updateWeight();
     }
+    this.setTracks();
     this.separators.forEach((_,i)=>this.updateAria(i));
   }
   keyboardResize(index,direction) {
@@ -158,49 +174,56 @@ class LayoutManager {
     document.addEventListener('keydown',ev=>{if(ev.key==='Escape')finish(false);},opts);
     this.cancelResize=()=>finish(false);
   }
-  start(id,e) {
-    if(e.button !== 0 || this.drag || this.resizeDrag || this.boxes.length < 2) return;
+
+  start(box,e,whole=false) {
+    if(e.button!==0||this.drag||this.resizeDrag||!box)return;
+    const source=this.boxes.find(c=>c.boxes.includes(box));
+    if(!source)return;
+    const handle=whole?box.columnHandle:box.handle;
+    const abort=new AbortController();
+    const drag=this.drag={box,source,whole,handle,abort,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     e.preventDefault();
-    const initial = this.boxes.findIndex(b=>b.id===id);
-    if(initial < 0) return;
-    const box = this.boxes[initial], handle = box.handle;
-    const original = [...this.boxes];
-    // Capture original centers to keep the destination stable during preview.
-    const centers = original.filter(b=>b.id!==id).map(b=>{
-      const r=b.root.getBoundingClientRect();
-      return r.left+r.width/2;
-    });
-    const abort = new AbortController();
-    const drag = this.drag = {id,initial,target:initial,box,handle,original,abort,x:e.clientX,pointerId:e.pointerId};
     handle.setPointerCapture(e.pointerId);
-    box.root.classList.add('moving');
-    this.container.classList.add('reordering');
-    const finish = commit => {
-      if(this.drag !== drag) return;
-      this.drag = null;
-      this.cancel = null;
-      abort.abort();
-      if(handle.hasPointerCapture(drag.pointerId)) handle.releasePointerCapture(drag.pointerId);
-      box.root.classList.remove('moving');
-      this.container.classList.remove('reordering');
-      if(commit && drag.initial !== drag.target) this.onMove(id,drag.target);
-      else this.update(original);
+    const moving=whole?[...source.boxes]:[box];
+    const intent=(x,y)=>{
+      const target=this.guide.update(x,y,{exclude:source,allow:!whole});
+      if(target)return {type:'group',column:target.column,side:target.side};
+      const hit=this.guide.hit(x,y);
+      if(!whole&&hit?.column===source&&source.boxes.length===2&&(hit.inner||Math.abs(x-drag.x)<15&&Math.abs(y-drag.y)>12)){
+        const side=y<hit.rect.top+hit.rect.height/2?0:1;
+        this.guide.showSwap(source,side);
+        return {type:'swap',index:side};
+      }
+      if(!this.guide.candidate)this.guide.showInsertion(x);
+      return {type:'insert',index:this.guide.insertionIndex(x)};
     };
-    const opts = {signal:abort.signal};
-    handle.addEventListener('pointermove', ev=>{
-      if(ev.pointerId!==drag.pointerId) return;
-      if(Math.abs(ev.clientX-drag.x)<5 && drag.target===initial) return;
-      const target = centers.filter(center=>ev.clientX>=center).length;
-      if(target===drag.target) return;
-      drag.target = target;
-      const preview = original.filter(b=>b.id!==id);
-      preview.splice(target,0,box);
-      preview.forEach((b,i)=>b.root.style.order=i*2);
+    const finish=(commit,ev)=>{
+      if(this.drag!==drag)return;
+      const r=this.container.getBoundingClientRect();
+      const inside=ev&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;
+      const result=commit&&drag.moved&&inside?intent(ev.clientX,ev.clientY):null;
+      this.drag=null;this.cancel=null;abort.abort();
+      if(handle.hasPointerCapture(drag.id))handle.releasePointerCapture(drag.id);
+      this.guide.clear();
+      moving.forEach(b=>b.root.classList.remove('moving'));
+      this.container.classList.remove('reordering');
+      if(result)this.onMove(box.id,result,whole);
+    };
+    const opts={signal:abort.signal};
+    handle.addEventListener('pointermove',ev=>{
+      if(ev.pointerId!==drag.id)return;
+      if(!drag.moved&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<5)return;
+      if(!drag.moved){
+        drag.moved=true;moving.forEach(b=>b.root.classList.add('moving'));
+        this.container.classList.add('reordering');
+      }
+      intent(ev.clientX,ev.clientY);
     },opts);
-    handle.addEventListener('pointerup',ev=>{if(ev.pointerId===drag.pointerId) finish(true);},opts);
+    handle.addEventListener('pointerup',ev=>{if(ev.pointerId===drag.id)finish(true,ev);},opts);
     handle.addEventListener('pointercancel',()=>finish(false),opts);
     handle.addEventListener('lostpointercapture',()=>finish(false),opts);
-    document.addEventListener('keydown',ev=>{if(ev.key==='Escape') finish(false);},opts);
-    this.cancel = ()=>finish(false);
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape')finish(false);},opts);
+    window.addEventListener('blur',()=>finish(false),opts);
+    this.cancel=()=>finish(false);
   }
 }
